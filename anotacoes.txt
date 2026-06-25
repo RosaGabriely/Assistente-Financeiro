@@ -1,0 +1,120 @@
+Assistente Financeiro Pessoal
+Login.
+Cadastro de receitas.
+Cadastro de despesas.
+Dashboard com saldo.
+Metas.
+Parcelas.
+Gráficos.
+Relatórios.
+-------------------------
+Objetivo do projeto - 
+Ajudar o usuário á:
+Controlar gastos
+Controlar Receitas
+Definir metas financeiras
+Controlar parcelas
+Vizualizar relatórios
+Acompanhar o saldo mensal
+-------------------------
+
+depois terminar as tabelas
+-- 1. CRIA O BANCO DE DADOS (Se ele não existir)
+CREATE DATABASE IF NOT EXISTS dbassistant;
+
+-- 2. DIZ PARA O WORKBENCH USAR ESSE BANCO DAQUI PARA FRENTE
+USE dbassistant;
+
+-- ====================================================
+-- TABELA DE USUÁRIOS
+-- Guarda os dados de quem vai fazer o login no site
+-- ====================================================
+CREATE TABLE IF NOT EXISTS usuario (
+    id INT AUTO_INCREMENT PRIMARY KEY,          -- ID único de cada usuário (gera automático)
+    nome VARCHAR(100) NOT NULL,                 -- Nome do usuário
+    email VARCHAR(100) UNIQUE NOT NULL,         -- E-mail (o UNIQUE não deixa cadastrar e-mails iguais)
+    senha VARCHAR(255) NOT NULL,                -- Senha (tamanho 255 para caber a senha criptografada)
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP -- Data de quando a conta foi criada
+);
+
+-- ====================================================
+-- TABELA DE RECEITAS
+-- Guarda o dinheiro que entra (Salários, extras, etc.)
+-- ====================================================
+CREATE TABLE IF NOT EXISTS receita (
+    id INT AUTO_INCREMENT PRIMARY KEY,          -- ID da receita
+    descricao VARCHAR(150) NOT NULL,            -- Nome da receita (Ex: Salário)
+    valor DECIMAL(10,2) NOT NULL,               -- Valor com centavos (Ex: 1500.50)
+    categoria VARCHAR(50),                      -- Categoria (Ex: Trabalho)
+    data_receita DATE NOT NULL,                 -- Dia que recebeu o dinheiro
+    usuario_id INT,                             -- Diz de qual usuário é essa receita
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE -- Liga com a tabela usuário
+);
+
+-- ====================================================
+-- TABELA DE DESPESAS
+-- Guarda as contas que você paga (Luz, aluguel, etc.)
+-- ====================================================
+CREATE TABLE IF NOT EXISTS despesa (
+    id INT AUTO_INCREMENT PRIMARY KEY,          -- ID da despesa
+    descricao VARCHAR(150) NOT NULL,            -- Nome do gasto (Ex: Conta de Luz)
+    valor DECIMAL(10,2) NOT NULL,               -- Valor gasto
+    categoria VARCHAR(50),                      -- Categoria (Ex: Moradia)
+    data_despesa DATE NOT NULL,                 -- Dia do pagamento
+    usuario_id INT,                             -- Diz de qual usuário é essa despesa
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE -- Liga com a tabela usuário
+);
+
+-- ====================================================
+-- TABELA DE METAS
+-- Seus objetivos financeiros (Ex: Comprar uma moto)
+-- ====================================================
+CREATE TABLE IF NOT EXISTS meta (
+    id INT AUTO_INCREMENT PRIMARY KEY,          -- ID da meta
+    descricao VARCHAR(100) NOT NULL,            -- Nome do objetivo
+    valor_objetivo DECIMAL(10,2) NOT NULL,      -- Quanto você precisa juntar no total
+    valor_atual DECIMAL(10,2) DEFAULT 0.00,     -- Quanto você já guardou até agora
+    data_limite DATE,                           -- Prazo final para atingir a meta
+    usuario_id INT,                             -- Diz de qual usuário é essa meta
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE -- Liga com a tabela usuário
+);
+
+-- ====================================================
+-- TABELA DE PARCELAS
+-- Compras parceladas (Ex: Cartão de Crédito)
+-- ====================================================
+CREATE TABLE IF NOT EXISTS parcela (
+    id INT AUTO_INCREMENT PRIMARY KEY,          -- ID da parcela
+    descricao VARCHAR(100) NOT NULL,            -- O que foi comprado
+    valor_parcela DECIMAL(10,2) NOT NULL,       -- Valor de cada parcela mensal
+    total_parcelas INT NOT NULL,                -- Quantidade total de vezes (Ex: 12)
+    parcela_atual INT NOT NULL,                 -- Qual parcela você está pagando (Ex: 1)
+    data_vencimento DATE,                       -- Dia que a parcela vence todo mês
+    usuario_id INT,                             -- Diz de qual usuário é essa parcela
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE -- Liga com a tabela usuário
+);
+---------------------------
+organização pastas
+assistente_financeiro/
+│
+├── config/
+│   └── conexao.php          # Arquivo de conexão PDO com o MySQL
+│
+├── actions/
+│   ├── processa_login.php   # Lógica que valida o login
+│   ├── processa_cadastro.php# Lógica que salva o novo usuário
+│   ├── salva_receita.php    # Lógica para inserir receitas
+│   └── salva_despesa.php    # Lógica para inserir despesas
+│
+├── includes/
+│   ├── header.php           # Topo do site e menu de navegação (repetido em várias páginas)
+│   └── footer.php           # Rodapé do site
+│
+├── views/
+│   ├── login.php            # Tela de login (HTML)
+│   ├── cadastro.php         # Tela de cadastro (HTML)
+│   ├── dashboard.php        # Tela principal com saldos e gráficos
+│   ├── receitas.php         # Formulário/Lista de receitas
+│   └── despesas.php         # Formulário/Lista de despesas
+│
+└── index.php                # Página inicial que redireciona o usuário
